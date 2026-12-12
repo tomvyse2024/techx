@@ -18,3 +18,7 @@ const facebookUrl = '';
 const messengerUrl = '';
 if (facebookUrl) document.getElementById('facebook').href = facebookUrl;
 if (messengerUrl) document.getElementById('messenger').href = messengerUrl;
+
+// Keep catalogue admin entry visible on mobile and configure social contact destinations.
+const adminNav = document.querySelector('#nav a[href="admin.html"]');
+if (adminNav) adminNav.addEventListener('click', () => nav.classList.remove('open'));
