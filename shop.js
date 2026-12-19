@@ -1,7 +1,7 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
 const $=id=>document.getElementById(id);
 const grid=document.querySelector(".store-grid"),searchInput=$("productSearch"),sortSelect=$("productSort"),filters=$("categoryFilters"),countLabel=$("productCount");
-const db=createClient(window.TECHX_SUPABASE_URL,window.TECHX_SUPABASE_ANON_KEY);
+const db=window.supabase.createClient(window.TECHX_SUPABASE_URL,window.TECHX_SUPABASE_ANON_KEY);
 const TELEGRAM="https://t.me/techxmm",TIKTOK="https://www.tiktok.com/@techxmm",VIBER="viber://chat?number=%2B959798775458";
 let allProducts=[],selectedCategory="All",cart=[];
 const GUEST_CART_KEY="techx-cart-guest";
