@@ -1,4 +1,3 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const $ = (id) => document.getElementById(id);
 const url = window.TECHX_SUPABASE_URL;
@@ -46,7 +45,7 @@ if (!ready) {
   say("Supabase ချိတ်ဆက်မှု မပြီးသေးပါ။ supabase-config.js ထဲမှာ Project URL နဲ့ Publishable Key ထည့်ပါ။", "error");
   loginBox.classList.remove("hidden");
 } else {
-  db = createClient(url, anon);
+  db = window.supabase.createClient(url, anon);
   db.auth.getSession().then(({ data, error }) => {
     if (error) say(error.message, "error");
     showSession(data?.session || null);
