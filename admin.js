@@ -131,6 +131,7 @@ form.addEventListener("submit", async event => {
       brand: $("brand").value.trim(),
       condition: $("condition").value,
       price: Number($("price").value),
+      cost_price: Number($("cost_price").value || 0),
       old_price: $("old_price").value ? Number($("old_price").value) : null,
       stock: Number($("stock").value),
       description: $("description").value.trim(),
@@ -171,6 +172,8 @@ async function loadProducts() {
   $("stockCount").textContent = products.reduce((sum, product) => sum + Number(product.stock || 0), 0);
   $("visibleCount").textContent = products.filter(product => product.active).length;
   renderRows();
+  renderPosProducts();
+  await loadTodayPosSales();
   await loadOrders();
   say("Product list and orders updated.", "ok");
 }
@@ -205,7 +208,7 @@ function editProduct(id) {
   if (!product) return;
   editing = product;
   retainedImages = [...(product.image_urls || [])];
-  ["item_code", "name", "category", "brand", "condition", "price", "old_price", "stock", "description"]
+  ["item_code", "name", "category", "brand", "condition", "price", "cost_price", "old_price", "stock", "description"]
     .forEach(key => $(key).value = product[key] ?? "");
   $("active").checked = !!product.active;
   $("images").value = "";
@@ -286,4 +289,51 @@ async function loadOrders(){
  activeBody.querySelectorAll("[data-confirm]").forEach(b=>b.onclick=async()=>{if(!confirm("Confirm this order? Product stock will be reduced (never below zero)."))return;b.disabled=true;const {error}=await db.rpc("confirm_techx_order",{p_order_id:b.dataset.confirm});if(error){say("Order confirm failed: "+error.message,"error");b.disabled=false;return}say("Order confirmed and stock adjusted.","ok");await loadProducts()});
  activeBody.querySelectorAll("[data-decline]").forEach(b=>b.onclick=async()=>{if(!confirm("Decline this order?"))return;b.disabled=true;const {error}=await db.from("orders").update({status:"declined"}).eq("id",b.dataset.decline).eq("status","new");if(error){say("Decline failed: "+error.message,"error");b.disabled=false;return}say("Order declined.","ok");await loadOrders()});
  activeBody.querySelectorAll("[data-complete]").forEach(b=>b.onclick=async()=>{if(!confirm("Move this order to Completed?"))return;b.disabled=true;const {error}=await db.from("orders").update({status:"completed"}).eq("id",b.dataset.complete).eq("status","confirmed");if(error){say("Could not complete order: "+error.message,"error");b.disabled=false;return}say("Order moved to Completed.","ok");await loadOrders()});
+}
+
+let posCart=[];
+const posMoney=n=>Number(n||0).toLocaleString("en-US")+" Ks";
+function renderPosProducts(){
+ const q=($("posSearch").value||"").trim().toLowerCase();
+ const found=products.filter(p=>p.active&&Number(p.stock)>0&&[p.name,p.item_code,p.brand].some(v=>String(v||"").toLowerCase().includes(q)));
+ $("posProducts").innerHTML=found.map(p=>'<button type="button" class="pos-product" data-pos-add="'+p.id+'"><b>'+escapeHtml(p.name)+'</b><small>'+escapeHtml(p.item_code)+' · Stock '+Number(p.stock)+'</small><strong>'+posMoney(p.price)+'</strong></button>').join("")||'<p class="muted">No available products found.</p>';
+ $("posProducts").querySelectorAll("[data-pos-add]").forEach(b=>b.onclick=()=>{const p=products.find(x=>x.id===b.dataset.posAdd);const item=posCart.find(x=>x.id===p.id);if(item){if(item.qty>=p.stock){say("Not enough stock.","error");return}item.qty++}else posCart.push({id:p.id,name:p.name,item_code:p.item_code,price:Number(p.price),qty:1,stock:Number(p.stock)});renderPosCart()});
+}
+function renderPosCart(){
+ $("posCart").innerHTML=posCart.map(x=>'<div class="pos-line"><div><b>'+escapeHtml(x.name)+'</b><small>'+escapeHtml(x.item_code)+'</small><strong>'+posMoney(x.price*x.qty)+'</strong></div><div class="pos-qty"><button type="button" data-pos-minus="'+x.id+'">−</button><span>'+x.qty+'</span><button type="button" data-pos-plus="'+x.id+'">+</button><button type="button" class="danger" data-pos-remove="'+x.id+'">×</button></div></div>').join("")||'<p class="muted">No items yet.</p>';
+ const subtotal=posCart.reduce((s,x)=>s+x.price*x.qty,0),discount=Math.max(0,Number($("posDiscount").value)||0);
+ $("posTotal").textContent=posMoney(Math.max(0,subtotal-discount));$("posComplete").disabled=!posCart.length||discount>subtotal;
+ $("posCart").querySelectorAll("[data-pos-minus]").forEach(b=>b.onclick=()=>{const x=posCart.find(i=>i.id===b.dataset.posMinus);x.qty--;if(x.qty<1)posCart=posCart.filter(i=>i.id!==x.id);renderPosCart()});
+ $("posCart").querySelectorAll("[data-pos-plus]").forEach(b=>b.onclick=()=>{const x=posCart.find(i=>i.id===b.dataset.posPlus);if(x.qty<x.stock)x.qty++;else say("Not enough stock.","error");renderPosCart()});
+ $("posCart").querySelectorAll("[data-pos-remove]").forEach(b=>b.onclick=()=>{posCart=posCart.filter(i=>i.id!==b.dataset.posRemove);renderPosCart()});
+}
+async function completePosSale(){
+ if(!posCart.length)return;
+ const btn=$("posComplete");btn.disabled=true;say("Completing POS sale…");
+ const snapshot=posCart.map(x=>({...x})),discount=Math.max(0,Number($("posDiscount").value)||0),payment=$("posPayment").value;
+ try{
+  const {data:saleId,error}=await db.rpc("create_techx_pos_sale",{p_items:snapshot.map(x=>({product_id:x.id,quantity:x.qty})),p_payment_method:payment,p_discount:discount});
+  if(error)throw error;
+  const {data:sale,error:saleError}=await db.from("pos_sales").select("*").eq("id",saleId).single();if(saleError)throw saleError;
+  const {data:items,error:itemError}=await db.from("pos_sale_items").select("*").eq("sale_id",saleId);if(itemError)throw itemError;
+  posCart=[];$("posDiscount").value="0";renderPosCart();await loadProducts();
+  printPosReceipt(sale,items||[]);
+  say("Sale completed. Stock updated and receipt ready.","ok");
+ }catch(e){console.error(e);say("POS sale failed: "+e.message,"error")}
+ finally{btn.disabled=!posCart.length}
+}
+function printPosReceipt(sale,items){
+ const rows=items.map(x=>'<tr><td>'+escapeHtml(x.product_name)+'<br><small>'+escapeHtml(x.item_code)+' × '+x.quantity+'</small></td><td>'+posMoney(x.line_total)+'</td></tr>').join("");
+ const receipt='<html><head><title>TECH X Receipt</title><style>body{font:14px Arial;color:#111;margin:24px}h2,p{text-align:center;margin:5px}table{width:100%;border-collapse:collapse;margin-top:18px}td{padding:7px 0;border-bottom:1px dashed #aaa}.right{text-align:right}.total{font-size:18px;font-weight:bold}@media print{@page{margin:8mm}}</style></head><body><h2>TECH X</h2><p>SALES RECEIPT</p><p>Receipt #'+sale.receipt_no+'</p><p>'+new Date(sale.created_at).toLocaleString()+'</p><hr><table>'+rows+'</table><p class="right">Subtotal: '+posMoney(sale.subtotal)+'</p><p class="right">Discount: '+posMoney(sale.discount)+'</p><p class="right total">TOTAL: '+posMoney(sale.total)+'</p><p>Payment: '+escapeHtml(sale.payment_method)+'</p><hr><p>Thank you for shopping with TECH X!</p><script>window.onload=()=>window.print()<\/script></body></html>';
+ const w=window.open("","_blank","width=480,height=720");if(w){w.document.write(receipt);w.document.close()}else say("Sale saved. Allow pop-ups to print the receipt.","error");
+}
+$("posSearch").addEventListener("input",renderPosProducts);
+$("posDiscount").addEventListener("input",renderPosCart);
+$("posComplete").addEventListener("click",completePosSale);
+
+async function loadTodayPosSales(){
+ const start=new Date();start.setHours(0,0,0,0);
+ const {data,error}=await db.from("pos_sales").select("total").gte("created_at",start.toISOString());
+ if(error){$("todaySales").textContent="—";return}
+ $("todaySales").textContent=posMoney((data||[]).reduce((s,x)=>s+Number(x.total||0),0));
 }
