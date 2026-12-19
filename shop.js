@@ -16,12 +16,22 @@ function addToCart(id){const p=allProducts.find(x=>x.id===id);if(!p)return;const
 
 let customerSession=null;
 function setAccountMessage(message,isError=false){$("accountMessage").textContent=message;$("accountMessage").style.color=isError?"#b43d3d":"#397b2b"}
-function renderAccount(){
+
+function fillProfileFields(){
+ const meta=customerSession?.user?.user_metadata||{};
+ $("profileName").value=meta.full_name||meta.name||"";
+ $("profilePhone").value=meta.phone||"";
+ $("profileLocation").value=meta.location||meta.address||"";
+ $("customerName").value=meta.full_name||meta.name||"";
+ $("customerPhone").value=meta.phone||"";
+ $("customerAddress").value=meta.location||meta.address||"";
+}
+\nfunction renderAccount(){
  const signedIn=!!customerSession;
  $("accountSignedOut").hidden=signedIn;
  $("accountSignedIn").hidden=!signedIn;
  $("accountHeading").textContent=signedIn?"Your account":"Welcome back";
- $("accountIdentity").textContent=signedIn?(customerSession.user.email||"Signed in"):"";
+ $("accountIdentity").textContent=signedIn?(customerSession.user.email||"Signed in"):"";\n if(signedIn)fillProfileFields();
 }
 async function refreshCustomerSession(){
  const {data,error}=await db.auth.getSession();
@@ -48,6 +58,15 @@ $("emailRegister").addEventListener("click",async()=>{
  else setAccountMessage("Account ဖွင့်ရန် အောင်မြင်ပါပြီ။ Email ထဲက confirmation link ကိုနှိပ်ပြီး Login ပြန်ဝင်ပါ။");
  $("authPassword").value="";
 });
+$("customerProfileForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!customerSession){$("profileMessage").textContent="အရင် Login ဝင်ပေးပါ။";return}
+ const full_name=$("profileName").value.trim(),phone=$("profilePhone").value.trim(),location=$("profileLocation").value.trim();
+ const save=$("saveProfile");save.disabled=true;$("profileMessage").textContent="Saving…";
+ const {data,error}=await db.auth.updateUser({data:{full_name,phone,location}});
+ save.disabled=false;
+ if(error){$("profileMessage").textContent="မသိမ်းနိုင်ပါ: "+error.message;return}
+ customerSession.user=data.user;fillProfileFields();$("profileMessage").textContent="အချက်အလက်များ သိမ်းပြီးပါပြီ။";
+});
 $("accountLogout").addEventListener("click",async()=>{
  const {error}=await db.auth.signOut();
  if(error){setAccountMessage(error.message,true);return}
@@ -62,7 +81,7 @@ function changeQty(id,delta){const x=cart.find(i=>i.id===id);if(!x)return;x.qty+
 function openCart(){ $("cartDrawer").classList.add("open");$("cartShade").classList.add("open");$("cartDrawer").setAttribute("aria-hidden","false")}
 function closeCart(){$("cartDrawer").classList.remove("open");$("cartShade").classList.remove("open");$("cartDrawer").setAttribute("aria-hidden","true")}
 $("cartOpen").onclick=openCart;$("cartClose").onclick=closeCart;$("cartShade").onclick=closeCart;$("floatingCheckout").onclick=openCart;
-$("checkoutOpen").onclick=()=>{if(!cart.length)return alert("Your bag is empty.");$("checkoutModal").classList.add("open");$("checkoutModal").setAttribute("aria-hidden","false")};
+$("checkoutOpen").onclick=()=>{if(!cart.length)return alert("Your bag is empty.");if(customerSession)fillProfileFields();$("checkoutModal").classList.add("open");$("checkoutModal").setAttribute("aria-hidden","false")};
 function closeCheckout(){$("checkoutModal").classList.remove("open");$("checkoutModal").setAttribute("aria-hidden","true")}
 $("checkoutClose").onclick=closeCheckout;
 $("telegramCheckout").onclick=()=>{if(!cart.length)return;const lines=["မင်္ဂလာပါ TECH X။ Telegram မှာ Order တင်ချင်ပါတယ်။",...cart.map(x=>x.item_code+" × "+x.qty+" = "+money(x.price*x.qty)),"Total: "+money(cart.reduce((s,x)=>s+x.price*x.qty,0))];window.open(TELEGRAM+"?text="+encodeURIComponent(lines.join("\n")),"_blank")};
