@@ -26,7 +26,7 @@ function fillProfileFields(){
  $("customerPhone").value=meta.phone||"";
  $("customerAddress").value=meta.location||meta.address||"";
 }
-\nfunction renderAccount(){
+function renderAccount(){
  const signedIn=!!customerSession;
  $("accountSignedOut").hidden=signedIn;
  $("accountSignedIn").hidden=!signedIn;
