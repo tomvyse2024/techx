@@ -1,1 +1,40 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>TECH X Admin</title><link rel="stylesheet" href="admin.css"></head><body><main class="admin-wrap"><header class="admin-top"><a href="index.html" class="brand">TECH<span>X</span> / ADMIN</a><a class="btn secondary" href="index.html">← View Store</a></header><section id="loginBox" class="panel login"><h1>Admin Login</h1><p class="muted">Sign in to manage TECH X products.</p><form id="loginForm"><div class="field"><label>Email</label><input id="email" type="email" required autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" required autocomplete="current-password"></div><button type="submit">SIGN IN</button></form></section><div id="notice" class="status">Connecting…</div><section id="app" class="hidden"><div class="admin-top"><div><h1>Product Management</h1><p class="muted">Add, update, hide and remove store products.</p></div><button id="logout" class="secondary">LOG OUT</button></div><div class="stats"><div class="stat"><b id="totalCount">0</b><small>Products</small></div><div class="stat"><b id="stockCount">0</b><small>Total stock</small></div></div><section class="panel"><h2 id="formTitle">Add Product</h2><form id="productForm"><div class="form-grid"><div class="field"><label>Item Code *</label><input id="item_code" placeholder="TX-LAP-001" required></div><div class="field"><label>Product Name *</label><input id="name" required></div><div class="field"><label>Category *</label><select id="category"><option>Laptops</option><option>Computers</option><option>Accessories</option><option>Printers</option><option>Scanners</option><option>Networking</option><option>Electronics</option><option>3D Products</option><option>Other</option></select></div><div class="field"><label>Brand</label><input id="brand"></div><div class="field"><label>Condition</label><select id="condition"><option>New</option><option>Used</option><option>Refurbished</option></select></div><div class="field"><label>Price (Ks) *</label><input id="price" type="number" min="0" step="1" required></div><div class="field"><label>Old Price (Ks)</label><input id="old_price" type="number" min="0" step="1"></div><div class="field"><label>Stock Quantity *</label><input id="stock" type="number" min="0" step="1" value="0" required></div><div class="field full"><label>Description</label><textarea id="description"></textarea></div><div class="field full"><label>Product Photos (JPG / PNG / WEBP, max 5MB each)</label><input id="images" type="file" accept="image/jpeg,image/png,image/webp" multiple></div><div class="field full"><label><input id="active" type="checkbox" checked> Show this product on website</label></div></div><div class="toolbar"><button type="submit">SAVE PRODUCT</button><button id="cancelEdit" type="button" class="secondary hidden">CANCEL EDIT</button></div></form></section><section class="panel"><h2>Products</h2><div class="toolbar"><input id="search" placeholder="Search name or item code…"><button id="newProduct" class="secondary">+ NEW</button></div><div class="table-wrap"><table><thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Visibility</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div></section></section></main><script src="supabase-config.js"></script><script type="module" src="admin.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#080d15">
+<title>TECH X Admin | Product Management</title><link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<main class="admin-wrap">
+<header class="admin-top"><a href="index.html" class="brand">TECH<span>X</span> / ADMIN</a><a class="btn secondary" href="index.html">← View Store</a></header>
+<section id="loginBox" class="panel login"><h1>Admin Login</h1><p class="muted">Sign in to manage TECH X products.</p>
+<form id="loginForm"><div class="field"><label for="email">Email</label><input id="email" type="email" required autocomplete="username"></div>
+<div class="field"><label for="password">Password</label><input id="password" type="password" required autocomplete="current-password"></div>
+<button type="submit">SIGN IN</button></form></section>
+<div id="notice" class="status" role="status">Connecting…</div>
+<section id="app" class="hidden">
+<div class="admin-top"><div><h1>Product Management</h1><p class="muted">Add, update, hide and remove store products.</p></div><button id="logout" class="secondary">LOG OUT</button></div>
+<div class="stats"><div class="stat"><b id="totalCount">0</b><small>Products</small></div><div class="stat"><b id="stockCount">0</b><small>Total stock</small></div><div class="stat"><b id="visibleCount">0</b><small>Visible products</small></div></div>
+<section class="panel"><h2 id="formTitle">Add Product</h2>
+<form id="productForm">
+<div class="form-grid">
+<div class="field"><label for="item_code">Item Code *</label><input id="item_code" placeholder="TX-LAP-001" required maxlength="60"></div>
+<div class="field"><label for="name">Product Name *</label><input id="name" required maxlength="140"></div>
+<div class="field"><label for="category">Category *</label><select id="category"><option>Laptops</option><option>Computers</option><option>Accessories</option><option>Printers</option><option>Scanners</option><option>Networking</option><option>Electronics</option><option>3D Printers</option><option>3D Products</option><option>Other</option></select></div>
+<div class="field"><label for="brand">Brand</label><input id="brand" maxlength="80"></div>
+<div class="field"><label for="condition">Condition</label><select id="condition"><option>New</option><option>Used</option><option>Refurbished</option></select></div>
+<div class="field"><label for="price">Price (Ks) *</label><input id="price" type="number" min="0" step="1" required></div>
+<div class="field"><label for="old_price">Old Price (Ks)</label><input id="old_price" type="number" min="0" step="1"></div>
+<div class="field"><label for="stock">Stock Quantity *</label><input id="stock" type="number" min="0" step="1" value="0" required></div>
+<div class="field full"><label for="description">Description / Specifications</label><textarea id="description" maxlength="3000" placeholder="CPU, RAM, Storage, GPU, condition, warranty…"></textarea></div>
+<div class="field full"><label for="images">Product Photos (up to 8 images, JPG / PNG / WEBP, max 5MB each)</label><input id="images" type="file" accept="image/jpeg,image/png,image/webp" multiple><small class="muted">You can select multiple photos at once. Existing photos are kept when editing unless removed below.</small><div id="imagePreview" class="preview"></div></div>
+<div class="field full"><label class="check-label"><input id="active" type="checkbox" checked> Show this product on website</label></div>
+</div>
+<div class="toolbar"><button id="saveProduct" type="submit">SAVE PRODUCT</button><button id="cancelEdit" type="button" class="secondary hidden">CANCEL EDIT</button></div>
+</form></section>
+<section class="panel"><h2>Products</h2><div class="toolbar"><input id="search" placeholder="Search name or item code…" aria-label="Search products"><button id="newProduct" class="secondary">+ NEW PRODUCT</button></div>
+<div class="table-wrap"><table><thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Visibility</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+</section></main>
+<script src="supabase-config.js"></script><script type="module" src="admin.js"></script>
+</body></html>
