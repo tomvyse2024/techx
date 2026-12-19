@@ -265,13 +265,26 @@ function escapeAttr(value = "") { return escapeHtml(value); }
 showPreviews();
 
 async function loadOrders(){
- const body=$("orderRows");if(!body)return;
- const {data,error}=await db.from("orders").select("*").order("created_at",{ascending:false}).limit(100);
- if(error){body.innerHTML='<tr><td colspan="6" class="muted">Order table not ready: '+escapeHtml(error.message)+'</td></tr>';return}
- body.innerHTML=(data||[]).map(o=>{
-  const items=Array.isArray(o.items)?o.items:[];
-  const summary=items.map(i=>escapeHtml(i.item_code||i.name)+" × "+Number(i.quantity||0)).join("<br>");
-  return '<tr><td><small>'+escapeHtml(o.id.slice(0,8))+'</small><br><small>'+new Date(o.created_at).toLocaleString()+'</small></td><td><b>'+escapeHtml(o.customer_name)+'</b><br><a href="tel:'+escapeAttr(o.customer_phone)+'">'+escapeHtml(o.customer_phone)+'</a><br><small>'+escapeHtml(o.customer_address||"")+'</small></td><td>'+summary+'</td><td>'+Number(o.total).toLocaleString("en-US")+' Ks</td><td><span class="visibility">'+escapeHtml(o.status)+'</span></td><td><select data-order-status="'+o.id+'"><option value="new" '+(o.status==="new"?"selected":"")+'>New</option><option value="confirmed" '+(o.status==="confirmed"?"selected":"")+'>Confirmed</option><option value="completed" '+(o.status==="completed"?"selected":"")+'>Completed</option><option value="cancelled" '+(o.status==="cancelled"?"selected":"")+'>Cancelled</option></select></td></tr>'
- }).join("")||'<tr><td colspan="6" class="muted">No customer orders yet.</td></tr>';
- body.querySelectorAll("[data-order-status]").forEach(sel=>sel.addEventListener("change",async()=>{const {error}=await db.from("orders").update({status:sel.value}).eq("id",sel.dataset.orderStatus);if(error){say("Order status update failed: "+error.message,"error");return}say("Order status updated.","ok")}));
+ const activeBody=$("orderRows"),completedBody=$("completedOrderRows");
+ if(!activeBody||!completedBody)return;
+ const {data,error}=await db.from("orders").select("*").order("created_at",{ascending:false}).limit(200);
+ if(error){activeBody.innerHTML='<tr><td colspan="6" class="muted">'+escapeHtml(error.message)+'</td></tr>';return}
+ const orders=data||[];
+ const payment=o=>'<b>'+((o.payment_method||"cod")==="online"?"Online Payment":"Cash on Delivery")+'</b>'+(o.receipt_url?'<br><a href="'+escapeAttr(o.receipt_url)+'" target="_blank" rel="noopener">View receipt ↗</a>':((o.payment_method||"cod")==="online"?'<br><small>Receipt missing</small>':""));
+ const customer=o=>'<b>'+escapeHtml(o.customer_name)+'</b><br><a href="tel:'+escapeAttr(o.customer_phone)+'">'+escapeHtml(o.customer_phone)+'</a><br><small>'+escapeHtml(o.customer_address||"")+'</small>';
+ const items=o=>(Array.isArray(o.items)?o.items:[]).map(i=>escapeHtml(i.item_code||i.name)+" × "+Number(i.quantity||0)).join("<br>");
+ const money=o=>Number(o.total||0).toLocaleString("en-US")+" Ks";
+ const orderMeta=o=>'<small>'+escapeHtml(o.id.slice(0,8))+'</small><br><small>'+new Date(o.created_at).toLocaleString()+'</small>';
+ const active=orders.filter(o=>o.status!=="completed");
+ const completed=orders.filter(o=>o.status==="completed");
+ activeBody.innerHTML=active.map(o=>{
+  let actions='<span class="visibility">'+escapeHtml(o.status)+'</span>';
+  if(o.status==="new")actions='<div class="actions"><button type="button" data-confirm="'+o.id+'">CONFIRM</button><button type="button" class="danger" data-decline="'+o.id+'">DECLINE</button></div>';
+  else if(o.status==="confirmed")actions='<div class="actions"><button type="button" data-complete="'+o.id+'">MARK COMPLETE</button></div><small>Stock already adjusted</small>';
+  return '<tr><td>'+orderMeta(o)+'</td><td>'+customer(o)+'</td><td>'+items(o)+'</td><td>'+payment(o)+'</td><td>'+money(o)+'</td><td>'+actions+'</td></tr>'
+ }).join("")||'<tr><td colspan="6" class="muted">No active orders.</td></tr>';
+ completedBody.innerHTML=completed.map(o=>'<tr><td>'+orderMeta(o)+'</td><td>'+customer(o)+'</td><td>'+items(o)+'</td><td>'+payment(o)+'</td><td>'+money(o)+'</td><td><span class="visibility visible">Completed</span></td></tr>').join("")||'<tr><td colspan="6" class="muted">No completed orders yet.</td></tr>';
+ activeBody.querySelectorAll("[data-confirm]").forEach(b=>b.onclick=async()=>{if(!confirm("Confirm this order? Product stock will be reduced (never below zero)."))return;b.disabled=true;const {error}=await db.rpc("confirm_techx_order",{p_order_id:b.dataset.confirm});if(error){say("Order confirm failed: "+error.message,"error");b.disabled=false;return}say("Order confirmed and stock adjusted.","ok");await loadProducts()});
+ activeBody.querySelectorAll("[data-decline]").forEach(b=>b.onclick=async()=>{if(!confirm("Decline this order?"))return;b.disabled=true;const {error}=await db.from("orders").update({status:"declined"}).eq("id",b.dataset.decline).eq("status","new");if(error){say("Decline failed: "+error.message,"error");b.disabled=false;return}say("Order declined.","ok");await loadOrders()});
+ activeBody.querySelectorAll("[data-complete]").forEach(b=>b.onclick=async()=>{if(!confirm("Move this order to Completed?"))return;b.disabled=true;const {error}=await db.from("orders").update({status:"completed"}).eq("id",b.dataset.complete).eq("status","confirmed");if(error){say("Could not complete order: "+error.message,"error");b.disabled=false;return}say("Order moved to Completed.","ok");await loadOrders()});
 }
