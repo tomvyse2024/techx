@@ -175,6 +175,7 @@ async function loadProducts() {
   renderPosProducts();
   await loadTodayPosSales();
   await loadOrders();
+  await loadCashbook();
   say("Product list and orders updated.", "ok");
 }
 
@@ -337,3 +338,22 @@ async function loadTodayPosSales(){
  if(error){$("todaySales").textContent="—";return}
  $("todaySales").textContent=posMoney((data||[]).reduce((s,x)=>s+Number(x.total||0),0));
 }
+
+function cashDateValue(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
+const cashFmt=n=>Number(n||0).toLocaleString("en-US")+" Ks";
+async function loadCashbook(){
+ const date=$("cashDate")?.value;if(!date)return;
+ const [openingRes,entryRes]=await Promise.all([db.from("cashbook_openings").select("*").eq("business_date",date),db.from("cashbook_entries").select("*").eq("business_date",date).order("created_at",{ascending:false})]);
+ if(openingRes.error||entryRes.error){$("cashSummary").innerHTML="<p class=\"muted\">Cashbook SQL ကို Supabase မှာ run လုပ်ပြီးမှ အသုံးပြုနိုင်ပါမယ်။</p>";return}
+ const openings=openingRes.data||[],entries=entryRes.data||[],methods=["Cash","KPay","WavePay","Bank Transfer"];
+ const metrics=methods.map(method=>{const opening=Number(openings.find(x=>x.payment_method===method)?.opening_amount||0);const incoming=entries.filter(x=>x.payment_method===method&&x.direction==="in").reduce((s,x)=>s+Number(x.amount),0);const outgoing=entries.filter(x=>x.payment_method===method&&x.direction==="out").reduce((s,x)=>s+Number(x.amount),0);return {method,opening,incoming,outgoing,closing:opening+incoming-outgoing}});
+ $("cashSummary").innerHTML=metrics.map(x=>"<div class=\"cash-metric\"><small>"+x.method+"</small><b>"+cashFmt(x.closing)+"</b><small>Open "+cashFmt(x.opening)+" · In "+cashFmt(x.incoming)+" · Out "+cashFmt(x.outgoing)+"</small></div>").join("")+"<div class=\"cash-metric\"><small>ALL CHANNELS · CLOSING</small><b>"+cashFmt(metrics.reduce((s,x)=>s+x.closing,0))+"</b><small>Opening + In − Out</small></div>";
+ $("cashRows").innerHTML=entries.map(x=>"<tr><td>"+new Date(x.created_at).toLocaleTimeString()+"</td><td><b>"+escapeHtml(x.description)+"</b><br><small>"+escapeHtml(x.entry_type)+"</small></td><td>"+escapeHtml(x.payment_method)+"</td><td>"+(x.direction==="in"?cashFmt(x.amount):"—")+"</td><td>"+(x.direction==="out"?cashFmt(x.amount):"—")+"</td></tr>").join("")||"<tr><td colspan=\"5\" class=\"muted\">No entries for this date.</td></tr>";
+ const chosen=metrics.find(x=>x.method===$("openingMethod").value);$("openingAmount").value=chosen?.opening||0;
+}
+$("cashDate").value=cashDateValue();
+$("cashRefresh").addEventListener("click",loadCashbook);
+$("cashDate").addEventListener("change",loadCashbook);
+$("openingMethod").addEventListener("change",loadCashbook);
+$("openingForm").addEventListener("submit",async e=>{e.preventDefault();const {error}=await db.from("cashbook_openings").upsert({business_date:$("cashDate").value,payment_method:$("openingMethod").value,opening_amount:Number($("openingAmount").value),note:$("openingNote").value.trim()},{onConflict:"business_date,payment_method"});if(error){say("Opening balance save failed: "+error.message,"error");return}say("Opening balance saved.","ok");await loadCashbook()});
+$("cashEntryForm").addEventListener("submit",async e=>{e.preventDefault();const type=$("cashEntryType").value;const {error}=await db.from("cashbook_entries").insert({business_date:$("cashDate").value,direction:type==="expense"?"out":"in",entry_type:type,payment_method:$("cashEntryMethod").value,amount:Number($("cashEntryAmount").value),description:$("cashEntryDescription").value.trim()});if(error){say("Cashbook entry failed: "+error.message,"error");return}e.target.reset();say("Cashbook entry saved.","ok");await loadCashbook()});
