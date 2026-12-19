@@ -1,124 +1,22 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
-const $ = (id) => document.getElementById(id);
-const grid = document.querySelector(".store-grid");
-const searchInput = $("productSearch");
-const sortSelect = $("productSort");
-const filters = $("categoryFilters");
-const countLabel = $("productCount");
-const configReady = window.TECHX_SUPABASE_URL && !window.TECHX_SUPABASE_URL.startsWith("YOUR_")
-  && window.TECHX_SUPABASE_ANON_KEY && !window.TECHX_SUPABASE_ANON_KEY.startsWith("YOUR_");
-const TIKTOK_URL = "https://www.tiktok.com/@techxmm";
-let allProducts = [];
-let selectedCategory = "All";
-
-if (grid) {
-  if (!configReady) {
-    grid.innerHTML = '<div class="store-loading">TECH X catalogue is being prepared. Please contact us for current stock.</div>';
-    if (countLabel) countLabel.textContent = "Catalogue setup in progress";
-  } else {
-    const db = createClient(window.TECHX_SUPABASE_URL, window.TECHX_SUPABASE_ANON_KEY);
-    loadCatalogue(db);
-  }
-}
-
-async function loadCatalogue(db) {
-  try {
-    const { data, error } = await db.from("products")
-      .select("id,item_code,name,category,brand,condition,price,old_price,stock,description,image_urls,active,created_at")
-      .eq("active", true)
-      .order("created_at", { ascending: false });
-    if (error) throw error;
-    allProducts = data || [];
-    buildCategoryFilters();
-    renderProducts();
-  } catch (error) {
-    console.error("TECH X catalogue:", error);
-    grid.innerHTML = '<div class="store-loading">Product catalogue is temporarily unavailable. Please contact TECH X.</div>';
-    if (countLabel) countLabel.textContent = "Unable to load products";
-  }
-}
-
-function buildCategoryFilters() {
-  if (!filters) return;
-  const categories = [...new Set(allProducts.map(p => (p.category || "Other").trim()).filter(Boolean))].sort();
-  filters.innerHTML = ['All', ...categories].map(category =>
-    '<button type="button" class="category-chip ' + (category === selectedCategory ? "active" : "") +
-    '" data-category="' + escapeAttr(category) + '">' + (category === "All" ? "All Products" : escapeHtml(category)) + '</button>'
-  ).join("");
-  filters.querySelectorAll("[data-category]").forEach(button => {
-    button.addEventListener("click", () => {
-      selectedCategory = button.dataset.category;
-      filters.querySelectorAll(".category-chip").forEach(item => item.classList.toggle("active", item === button));
-      renderProducts();
-    });
-  });
-}
-
-function renderProducts() {
-  if (!grid) return;
-  const query = (searchInput?.value || "").trim().toLowerCase();
-  let products = allProducts.filter(p => {
-    const categoryMatch = selectedCategory === "All" || p.category === selectedCategory;
-    const searchMatch = [p.name, p.item_code, p.brand, p.category, p.description]
-      .some(value => String(value || "").toLowerCase().includes(query));
-    return categoryMatch && searchMatch;
-  });
-  const sort = sortSelect?.value || "newest";
-  if (sort === "price-low") products.sort((a,b) => Number(a.price)-Number(b.price));
-  if (sort === "price-high") products.sort((a,b) => Number(b.price)-Number(a.price));
-  if (sort === "name") products.sort((a,b) => String(a.name).localeCompare(String(b.name)));
-  if (countLabel) countLabel.textContent = products.length + " product" + (products.length === 1 ? "" : "s") + " available";
-  if (!products.length) {
-    grid.innerHTML = '<div class="store-loading">' + (allProducts.length ? "No products match your search." : "New products are coming soon. Please check back.") + '</div>';
-    return;
-  }
-  grid.innerHTML = products.map(productCard).join("");
-}
-
-function productCard(p) {
-  const stock = Math.max(0, Number(p.stock || 0));
-  const status = stock === 0 ? "SOLD OUT" : stock === 1 ? "LOW STOCK" : "IN STOCK";
-  const statusClass = stock === 0 ? "out" : stock === 1 ? "low" : "";
-  const images = Array.isArray(p.image_urls) ? p.image_urls.filter(Boolean) : [];
-  const image = images[0] || "";
-  const message = [
-    "မင်္ဂလာပါ TECH X။",
-    "ဒီပစ္စည်းလေးကို Order တင်ချင်လို့ပါ။",
-    "Product: " + p.name,
-    "Item Code: " + p.item_code,
-    "Price: " + Number(p.price).toLocaleString("en-US") + " Ks",
-    "Stock Status: " + status,
-    stock === 0 ? "ပြန်ရရှိနိုင်မယ့်အချိန်လေး သိချင်ပါတယ်။" : "မှာယူချင်ပါတယ်။"
-  ].join("\n");
-  const telegram = "https://t.me/techxmm?text=" + encodeURIComponent(message);
-  const price = Number(p.price || 0).toLocaleString("en-US") + " Ks";
-  const oldPrice = p.old_price && Number(p.old_price) > Number(p.price)
-    ? '<del>' + Number(p.old_price).toLocaleString("en-US") + ' Ks</del>' : "";
-  const imageMarkup = image
-    ? '<img src="' + escapeAttr(image) + '" alt="' + escapeAttr(p.name) + '" loading="lazy">'
-    : '<div class="store-no-image">TECH X</div>';
-  return '<article class="store-product">' +
-    '<div class="store-image">' + imageMarkup +
-    '<span class="store-stock ' + statusClass + '">' + status + '</span>' +
-    (images.length > 1 ? '<span class="store-photo-count">+' + (images.length - 1) + ' photos</span>' : '') +
-    '</div><div class="store-info">' +
-    '<small>' + escapeHtml(p.item_code || "") + ' · ' + escapeHtml(p.category || "") + '</small>' +
-    '<h3>' + escapeHtml(p.name || "") + '</h3>' +
-    '<div class="store-meta">' + escapeHtml([p.brand, p.condition].filter(Boolean).join(" · ")) + '</div>' +
-    '<p>' + escapeHtml(p.description || "") + '</p>' +
-    '<div class="store-price">' + oldPrice + '<strong>' + price + '</strong></div>' +
-    '<div class="store-actions"><a href="' + telegram + '" target="_blank" rel="noopener">ORDER ON TELEGRAM ↗</a>' +
-    '<a class="store-tiktok" href="' + TIKTOK_URL + '" target="_blank" rel="noopener">TIKTOK DM ↗</a></div>' +
-    '</div></article>';
-}
-
-function escapeHtml(value = "") {
-  return String(value).replace(/[&<>"']/g, char => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
-  }[char]));
-}
-function escapeAttr(value = "") { return escapeHtml(value); }
-
-searchInput?.addEventListener("input", renderProducts);
-sortSelect?.addEventListener("change", renderProducts);
+const $=id=>document.getElementById(id);
+const grid=document.querySelector(".store-grid"),searchInput=$("productSearch"),sortSelect=$("productSort"),filters=$("categoryFilters"),countLabel=$("productCount");
+const db=createClient(window.TECHX_SUPABASE_URL,window.TECHX_SUPABASE_ANON_KEY);
+const TELEGRAM="https://t.me/techxmm",TIKTOK="https://www.tiktok.com/@techxmm",VIBER="viber://chat?number=%2B959798775458";
+let allProducts=[],selectedCategory="All",cart=[];
+const money=n=>Number(n||0).toLocaleString("en-US")+" Ks";
+async function loadCatalogue(){try{const {data,error}=await db.from("products").select("id,item_code,name,category,brand,condition,price,old_price,stock,description,image_urls,active,created_at").eq("active",true).order("created_at",{ascending:false});if(error)throw error;allProducts=data||[];buildCategoryFilters();renderProducts()}catch(e){console.error(e);grid.innerHTML='<div class="store-loading">Product catalogue is temporarily unavailable. Please contact TECH X.</div>';countLabel.textContent="Unable to load products"}}
+function buildCategoryFilters(){const cats=[...new Set(allProducts.map(p=>(p.category||"Other").trim()).filter(Boolean))].sort();filters.innerHTML=["All",...cats].map(c=>'<button type="button" class="category-chip '+(c===selectedCategory?"active":"")+'" data-category="'+esc(c)+'">'+(c==="All"?"All Products":esc(c))+"</button>").join("");filters.querySelectorAll("button").forEach(b=>b.onclick=()=>{selectedCategory=b.dataset.category;buildCategoryFilters();renderProducts()})}
+function renderProducts(){let list=allProducts.filter(p=>(selectedCategory==="All"||p.category===selectedCategory)&&[p.name,p.item_code,p.brand,p.category,p.description].some(v=>String(v||"").toLowerCase().includes((searchInput.value||"").trim().toLowerCase())));const sort=sortSelect.value;if(sort==="price-low")list.sort((a,b)=>a.price-b.price);if(sort==="price-high")list.sort((a,b)=>b.price-a.price);if(sort==="name")list.sort((a,b)=>a.name.localeCompare(b.name));countLabel.textContent=list.length+" product"+(list.length===1?"":"s")+" available";grid.innerHTML=list.length?list.map(p=>{const img=p.image_urls?.[0],stock=Number(p.stock||0);return '<article class="store-product"><div class="store-image">'+(img?'<img src="'+esc(img)+'" alt="'+esc(p.name)+'" loading="lazy">':'<div class="store-no-image">TECH X</div>')+'<span class="store-stock '+(stock===0?"out":stock===1?"low":"")+'">'+(stock===0?"SOLD OUT":stock===1?"LOW STOCK":"IN STOCK")+'</span></div><div class="store-info"><small>'+esc(p.item_code)+' · '+esc(p.category)+'</small><h3>'+esc(p.name)+'</h3><div class="store-meta">'+esc([p.brand,p.condition].filter(Boolean).join(" · "))+'</div><p>'+esc(p.description||"")+'</p><div class="store-price">'+(p.old_price&&p.old_price>p.price?'<del>'+money(p.old_price)+'</del>':"")+'<strong>'+money(p.price)+'</strong></div><div class="store-actions"><button type="button" class="add-cart" data-add="'+p.id+'" '+(stock<1?"disabled":"")+'>ADD TO BAG</button><a class="store-tiktok" href="'+TIKTOK+'" target="_blank" rel="noopener">TIKTOK ↗</a></div></div></article>'}).join(""):'<div class="store-loading">'+(allProducts.length?"No products match your search.":"New products are coming soon. Please check back.")+"</div>";grid.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>addToCart(b.dataset.add))}
+function addToCart(id){const p=allProducts.find(x=>x.id===id);if(!p||p.stock<1)return;const item=cart.find(x=>x.id===id);if(item){if(item.qty>=p.stock)return alert("Stock limit reached.");item.qty++}else cart.push({id:p.id,item_code:p.item_code,name:p.name,price:Number(p.price),qty:1,stock:Number(p.stock)});renderCart();openCart()}
+function renderCart(){$("cartCount").textContent=cart.reduce((s,x)=>s+x.qty,0);$("cartTotal").textContent=money(cart.reduce((s,x)=>s+x.price*x.qty,0));$("cartItems").innerHTML=cart.length?cart.map(x=>'<div class="cart-line"><div><b>'+esc(x.name)+'</b><small>'+esc(x.item_code)+' · '+money(x.price)+'</small></div><div class="qty-control"><button data-minus="'+x.id+'">−</button><span>'+x.qty+'</span><button data-plus="'+x.id+'">+</button><button class="remove-cart" data-remove="'+x.id+'">×</button></div></div>').join(""):'<p>Your bag is empty.</p>';document.querySelectorAll("[data-minus]").forEach(b=>b.onclick=()=>changeQty(b.dataset.minus,-1));document.querySelectorAll("[data-plus]").forEach(b=>b.onclick=()=>changeQty(b.dataset.plus,1));document.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{cart=cart.filter(x=>x.id!==b.dataset.remove);renderCart()})}
+function changeQty(id,delta){const x=cart.find(i=>i.id===id);if(!x)return;x.qty+=delta;if(x.qty<1)cart=cart.filter(i=>i.id!==id);else if(x.qty>x.stock)x.qty=x.stock;renderCart()}
+function openCart(){ $("cartDrawer").classList.add("open");$("cartShade").classList.add("open");$("cartDrawer").setAttribute("aria-hidden","false")}
+function closeCart(){$("cartDrawer").classList.remove("open");$("cartShade").classList.remove("open");$("cartDrawer").setAttribute("aria-hidden","true")}
+$("cartOpen").onclick=openCart;$("cartClose").onclick=closeCart;$("cartShade").onclick=closeCart;
+$("checkoutOpen").onclick=()=>{if(!cart.length)return alert("Your bag is empty.");$("checkoutModal").classList.add("open");$("checkoutModal").setAttribute("aria-hidden","false")};
+function closeCheckout(){$("checkoutModal").classList.remove("open");$("checkoutModal").setAttribute("aria-hidden","true")}
+$("checkoutClose").onclick=closeCheckout;
+$("checkoutForm").onsubmit=async e=>{e.preventDefault();if(!cart.length)return;const btn=$("placeOrder"),msg=$("checkoutMessage");btn.disabled=true;msg.textContent="Submitting order…";const items=cart.map(x=>({product_id:x.id,item_code:x.item_code,name:x.name,unit_price:x.price,quantity:x.qty,line_total:x.price*x.qty}));const total=items.reduce((s,x)=>s+x.line_total,0);const order={customer_name:$("customerName").value.trim(),customer_phone:$("customerPhone").value.trim(),customer_address:$("customerAddress").value.trim(),items,total,status:"new"};try{const {data,error}=await db.from("orders").insert(order).select("id,created_at").single();if(error)throw error;const lines=["မင်္ဂလာပါ TECH X။ Website Order အသစ်ပါ။","Order ID: "+data.id,...items.map(x=>x.item_code+" × "+x.quantity+" = "+money(x.line_total)),"Customer: "+order.customer_name,"Phone: "+order.customer_phone,"Address: "+(order.customer_address||"-"),"Total: "+money(total)];const tg=TELEGRAM+"?text="+encodeURIComponent(lines.join("\n"));msg.innerHTML='Order တင်ပြီးပါပြီ။ Order ID: '+esc(data.id)+'<br><a class="telegram-send" href="'+tg+'" target="_blank" rel="noopener">SEND ORDER TO TELEGRAM ↗</a>';cart=[];renderCart();btn.disabled=false;setTimeout(closeCheckout,8000)}catch(err){console.error(err);msg.textContent="Order မတင်နိုင်သေးပါ: "+(err.message||"Please try again.");btn.disabled=false}};
+searchInput.addEventListener("input",renderProducts);sortSelect.addEventListener("change",renderProducts);renderCart();loadCatalogue();
+function esc(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
