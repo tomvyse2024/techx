@@ -172,7 +172,8 @@ async function loadProducts() {
   $("stockCount").textContent = products.reduce((sum, product) => sum + Number(product.stock || 0), 0);
   $("visibleCount").textContent = products.filter(product => product.active).length;
   renderRows();
-  say("Product list updated.", "ok");
+  await loadOrders();
+  say("Product list and orders updated.", "ok");
 }
 
 function renderRows() {
@@ -262,3 +263,15 @@ function escapeHtml(value = "") {
 function escapeAttr(value = "") { return escapeHtml(value); }
 
 showPreviews();
+
+async function loadOrders(){
+ const body=$("orderRows");if(!body)return;
+ const {data,error}=await db.from("orders").select("*").order("created_at",{ascending:false}).limit(100);
+ if(error){body.innerHTML='<tr><td colspan="6" class="muted">Order table not ready: '+escapeHtml(error.message)+'</td></tr>';return}
+ body.innerHTML=(data||[]).map(o=>{
+  const items=Array.isArray(o.items)?o.items:[];
+  const summary=items.map(i=>escapeHtml(i.item_code||i.name)+" × "+Number(i.quantity||0)).join("<br>");
+  return '<tr><td><small>'+escapeHtml(o.id.slice(0,8))+'</small><br><small>'+new Date(o.created_at).toLocaleString()+'</small></td><td><b>'+escapeHtml(o.customer_name)+'</b><br><a href="tel:'+escapeAttr(o.customer_phone)+'">'+escapeHtml(o.customer_phone)+'</a><br><small>'+escapeHtml(o.customer_address||"")+'</small></td><td>'+summary+'</td><td>'+Number(o.total).toLocaleString("en-US")+' Ks</td><td><span class="visibility">'+escapeHtml(o.status)+'</span></td><td><select data-order-status="'+o.id+'"><option value="new" '+(o.status==="new"?"selected":"")+'>New</option><option value="confirmed" '+(o.status==="confirmed"?"selected":"")+'>Confirmed</option><option value="completed" '+(o.status==="completed"?"selected":"")+'>Completed</option><option value="cancelled" '+(o.status==="cancelled"?"selected":"")+'>Cancelled</option></select></td></tr>'
+ }).join("")||'<tr><td colspan="6" class="muted">No customer orders yet.</td></tr>';
+ body.querySelectorAll("[data-order-status]").forEach(sel=>sel.addEventListener("change",async()=>{const {error}=await db.from("orders").update({status:sel.value}).eq("id",sel.dataset.orderStatus);if(error){say("Order status update failed: "+error.message,"error");return}say("Order status updated.","ok")}));
+}
