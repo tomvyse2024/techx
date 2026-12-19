@@ -37,3 +37,26 @@
 .store-actions{display:flex;gap:8px;flex-wrap:wrap}.store-actions a{padding:11px 12px;background:var(--blue);color:#06111b;font-size:9px;font-weight:900;letter-spacing:.6px}.store-actions a.store-tiktok{background:transparent;border:1px solid var(--line);color:#fff}
 .store-loading{padding:35px;color:var(--muted);grid-column:1/-1;text-align:center}
 @media(max-width:520px){.store-image{height:225px}.store-info{padding:16px}.store-actions a{flex:1;text-align:center}}
+
+
+/* TECH X dynamic catalogue controls */
+.catalogue-tools{display:flex;gap:12px;align-items:center;margin:26px 0 14px}
+.catalogue-search{display:flex;align-items:center;gap:10px;flex:1;min-width:220px;padding:0 15px;background:#0c121b;border:1px solid var(--line);height:48px}
+.catalogue-search span{font-size:24px;color:var(--cyan)}
+.catalogue-search input{width:100%;height:100%;border:0;outline:0;background:transparent;color:var(--text);font:inherit}
+.catalogue-tools select{height:48px;min-width:170px;padding:0 12px;background:#0c121b;color:var(--text);border:1px solid var(--line);font:inherit}
+.category-filters{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0 18px}
+.category-chip{padding:9px 14px;background:#0c121b;border:1px solid var(--line);color:#b8c7d9;font-size:10px;font-weight:800;letter-spacing:.5px;cursor:pointer}
+.category-chip:hover,.category-chip.active{background:#12304a;border-color:var(--blue);color:#fff}
+.catalogue-count{margin:15px 0;color:var(--muted);font-size:11px;letter-spacing:.5px}
+.store-grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.store-image{height:235px}
+.store-image img{object-fit:contain;padding:10px}
+.store-photo-count{position:absolute;right:12px;bottom:12px;padding:6px 8px;background:rgba(5,10,17,.8);color:#fff;font-size:9px}
+.store-meta{font-size:10px;color:#9fb2c8;min-height:16px;margin:7px 0}
+.store-info p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:48px}
+.store-price{display:flex;align-items:baseline;gap:10px;margin:14px 0}
+.store-price strong{font-size:18px;color:#fff}
+.store-price del{font-size:11px;color:#8292a7}
+@media(max-width:900px){.store-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.catalogue-tools{align-items:stretch;flex-direction:column}.catalogue-tools select{width:100%}.store-grid{grid-template-columns:1fr}.store-image{height:260px}}
