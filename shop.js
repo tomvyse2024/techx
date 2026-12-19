@@ -80,7 +80,7 @@ function renderCart(){const qty=cart.reduce((s,x)=>s+x.qty,0),total=cart.reduce(
 function changeQty(id,delta){const x=cart.find(i=>i.id===id);if(!x)return;x.qty+=delta;if(x.qty<1)cart=cart.filter(i=>i.id!==id);renderCart();saveCart()}
 function openCart(){ $("cartDrawer").classList.add("open");$("cartShade").classList.add("open");$("cartDrawer").setAttribute("aria-hidden","false")}
 function closeCart(){$("cartDrawer").classList.remove("open");$("cartShade").classList.remove("open");$("cartDrawer").setAttribute("aria-hidden","true")}
-$("cartOpen").onclick=openCart;$("cartClose").onclick=closeCart;$("cartShade").onclick=closeCart;$("floatingCheckout").onclick=openCart;
+$("cartOpen")?.addEventListener("click",openCart);$("cartClose")?.addEventListener("click",closeCart);$("cartShade")?.addEventListener("click",closeCart);$("floatingCheckout")?.addEventListener("click",openCart);
 $("checkoutOpen").onclick=()=>{if(!cart.length)return alert("Your bag is empty.");if(customerSession)fillProfileFields();$("checkoutModal").classList.add("open");$("checkoutModal").setAttribute("aria-hidden","false")};
 function closeCheckout(){$("checkoutModal").classList.remove("open");$("checkoutModal").setAttribute("aria-hidden","true")}
 $("checkoutClose").onclick=closeCheckout;
