@@ -22,7 +22,17 @@
 <label for="posDiscount">Discount (Ks)</label><input id="posDiscount" type="number" min="0" step="1" value="0">
 <label for="posPayment">Payment Method</label><select id="posPayment"><option>Cash</option><option>KPay</option><option>WavePay</option><option>Bank Transfer</option></select>
 <div class="pos-total">TOTAL <strong id="posTotal">0 Ks</strong></div><button id="posComplete" type="button" disabled>COMPLETE SALE & PRINT RECEIPT</button><small class="muted">Stock is deducted only after a successful sale.</small></div></div></section>
-<section class="panel"><h2 id="formTitle">Add Product</h2>
+<section class="panel cashbook-panel">
+<h2>Daily Cashbook · နေ့စဉ် ငွေစာရင်း</h2>
+<p class="muted">Website Order ငွေဝင်ကို Paid လုပ်မှ၊ COD ကို ပစ္စည်းပို့ပြီး ငွေရမှ စာရင်းသွင်းပါမယ်။ POS Sale ကို အလိုအလျောက် စာရင်းသွင်းပါတယ်။</p>
+<div class="cash-controls"><label>Business Date <input id="cashDate" type="date"></label><button id="cashRefresh" type="button" class="secondary">REFRESH</button></div>
+<div class="cash-summary" id="cashSummary"></div>
+<div class="cash-columns">
+<div class="cash-form"><h3>Opening Balance</h3><form id="openingForm"><label>Payment Method<select id="openingMethod"><option>Cash</option><option>KPay</option><option>WavePay</option><option>Bank Transfer</option></select></label><label>Opening Amount (Ks)<input id="openingAmount" type="number" min="0" step="1" required></label><label>Note<input id="openingNote" maxlength="160"></label><button type="submit">SAVE OPENING</button></form></div>
+<div class="cash-form"><h3>Expense / Other Income</h3><form id="cashEntryForm"><label>Type<select id="cashEntryType"><option value="expense">Expense · ငွေထွက်</option><option value="other_income">Other Income · အခြားဝင်ငွေ</option></select></label><label>Payment Method<select id="cashEntryMethod"><option>Cash</option><option>KPay</option><option>WavePay</option><option>Bank Transfer</option></select></label><label>Amount (Ks)<input id="cashEntryAmount" type="number" min="1" step="1" required></label><label>Description<input id="cashEntryDescription" maxlength="200" required placeholder="ဥပမာ - ဆိုင်ခန်းခ / ပို့ဆောင်ခရငွေ"></label><button type="submit">SAVE ENTRY</button></form></div>
+</div>
+<h3>Cashbook Entries</h3><div class="table-wrap"><table><thead><tr><th>Time</th><th>Details</th><th>Payment</th><th>In</th><th>Out</th></tr></thead><tbody id="cashRows"><tr><td colspan="5" class="muted">Select a date.</td></tr></tbody></table></div>
+</section>\n<section class="panel"><h2 id="formTitle">Add Product</h2>
 <form id="productForm">
 <div class="form-grid">
 <div class="field"><label for="item_code">Item Code *</label><input id="item_code" placeholder="TX-LAP-001" required maxlength="60"></div>
