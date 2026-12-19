@@ -15,7 +15,13 @@
 <div id="notice" class="status" role="status">Connecting…</div>
 <section id="app" class="hidden">
 <div class="admin-top"><div><h1>Product Management</h1><p class="muted">Add, update, hide and remove store products.</p></div><button id="logout" class="secondary">LOG OUT</button></div>
-<div class="stats"><div class="stat"><b id="totalCount">0</b><small>Products</small></div><div class="stat"><b id="stockCount">0</b><small>Total stock</small></div><div class="stat"><b id="visibleCount">0</b><small>Visible products</small></div></div>
+<div class="stats"><div class="stat"><b id="totalCount">0</b><small>Products</small></div><div class="stat"><b id="stockCount">0</b><small>Total stock</small></div><div class="stat"><b id="visibleCount">0</b><small>Visible products</small></div><div class="stat"><b id="todaySales">0 Ks</b><small>Today's POS Sales</small></div></div>
+<section class="panel pos-panel"><h2>TECH X POS · Counter Sale</h2><p class="muted">Search a product, add it to the cart, then take payment.</p>
+<div class="pos-layout"><div><input id="posSearch" placeholder="Search product name / item code…" aria-label="Search POS products"><div id="posProducts" class="pos-products"></div></div>
+<div class="pos-checkout"><h3>Current Sale</h3><div id="posCart" class="pos-cart"><p class="muted">No items yet.</p></div>
+<label for="posDiscount">Discount (Ks)</label><input id="posDiscount" type="number" min="0" step="1" value="0">
+<label for="posPayment">Payment Method</label><select id="posPayment"><option>Cash</option><option>KPay</option><option>WavePay</option><option>Bank Transfer</option></select>
+<div class="pos-total">TOTAL <strong id="posTotal">0 Ks</strong></div><button id="posComplete" type="button" disabled>COMPLETE SALE & PRINT RECEIPT</button><small class="muted">Stock is deducted only after a successful sale.</small></div></div></section>
 <section class="panel"><h2 id="formTitle">Add Product</h2>
 <form id="productForm">
 <div class="form-grid">
@@ -24,7 +30,7 @@
 <div class="field"><label for="category">Category *</label><select id="category"><option>Laptops</option><option>Computers</option><option>Accessories</option><option>Printers</option><option>Scanners</option><option>Networking</option><option>Electronics</option><option>3D Printers</option><option>3D Products</option><option>Other</option></select></div>
 <div class="field"><label for="brand">Brand</label><input id="brand" maxlength="80"></div>
 <div class="field"><label for="condition">Condition</label><select id="condition"><option>New</option><option>Used</option><option>Refurbished</option></select></div>
-<div class="field"><label for="price">Price (Ks) *</label><input id="price" type="number" min="0" step="1" required></div>
+<div class="field"><label for="price">Selling Price (Ks) *</label><input id="price" type="number" min="0" step="1" required></div><div class="field"><label for="cost_price">Cost Price (Ks)</label><input id="cost_price" type="number" min="0" step="1" value="0"></div>
 <div class="field"><label for="old_price">Old Price (Ks)</label><input id="old_price" type="number" min="0" step="1"></div>
 <div class="field"><label for="stock">Stock Quantity *</label><input id="stock" type="number" min="0" step="1" value="0" required></div>
 <div class="field full"><label for="description">Description / Specifications</label><textarea id="description" maxlength="3000" placeholder="CPU, RAM, Storage, GPU, condition, warranty…"></textarea></div>
