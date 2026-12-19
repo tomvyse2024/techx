@@ -9,6 +9,50 @@ async function loadCatalogue(){try{const {data,error}=await db.from("products").
 function buildCategoryFilters(){const cats=[...new Set(allProducts.map(p=>(p.category||"Other").trim()).filter(Boolean))].sort();filters.innerHTML=["All",...cats].map(c=>'<button type="button" class="category-chip '+(c===selectedCategory?"active":"")+'" data-category="'+esc(c)+'">'+(c==="All"?"All Products":esc(c))+"</button>").join("");filters.querySelectorAll("button").forEach(b=>b.onclick=()=>{selectedCategory=b.dataset.category;buildCategoryFilters();renderProducts()})}
 function renderProducts(){let list=allProducts.filter(p=>(selectedCategory==="All"||p.category===selectedCategory)&&[p.name,p.item_code,p.brand,p.category,p.description].some(v=>String(v||"").toLowerCase().includes((searchInput.value||"").trim().toLowerCase())));const sort=sortSelect.value;if(sort==="price-low")list.sort((a,b)=>a.price-b.price);if(sort==="price-high")list.sort((a,b)=>b.price-a.price);if(sort==="name")list.sort((a,b)=>a.name.localeCompare(b.name));countLabel.textContent=list.length+" product"+(list.length===1?"":"s")+" available";grid.innerHTML=list.length?list.map(p=>{const img=p.image_urls?.[0],stock=Number(p.stock||0);return '<article class="store-product"><div class="store-image">'+(img?'<img src="'+esc(img)+'" alt="'+esc(p.name)+'" loading="lazy">':'<div class="store-no-image">TECH X</div>')+'<span class="store-stock '+(stock===0?"out":stock===1?"low":"")+'">'+(stock===0?"ORDER AVAILABLE":stock===1?"LOW STOCK":"IN STOCK")+'</span></div><div class="store-info"><small>'+esc(p.item_code)+' · '+esc(p.category)+'</small><h3>'+esc(p.name)+'</h3><div class="store-meta">'+esc([p.brand,p.condition].filter(Boolean).join(" · "))+'</div><p>'+esc(p.description||"")+'</p><div class="store-price">'+(p.old_price&&p.old_price>p.price?'<del>'+money(p.old_price)+'</del>':"")+'<strong>'+money(p.price)+'</strong></div><div class="store-actions"><button type="button" class="add-cart" data-add="'+p.id+'">ADD TO BAG</button><a class="store-tiktok" href="'+TIKTOK+'" target="_blank" rel="noopener">TIKTOK ↗</a></div></div></article>'}).join(""):'<div class="store-loading">'+(allProducts.length?"No products match your search.":"New products are coming soon. Please check back.")+"</div>";grid.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>addToCart(b.dataset.add))}
 function addToCart(id){const p=allProducts.find(x=>x.id===id);if(!p)return;const item=cart.find(x=>x.id===id);if(item)item.qty++;else cart.push({id:p.id,item_code:p.item_code,name:p.name,price:Number(p.price),qty:1,stock:Number(p.stock)});renderCart();const button=grid.querySelector('[data-add="'+id+'"]');if(button){button.classList.add("bag-added");button.textContent="ADDED ✓";setTimeout(()=>{if(button.isConnected){button.classList.remove("bag-added");button.textContent="ADD TO BAG"}},900)}const badge=$("cartCount");badge.classList.remove("cart-bump");void badge.offsetWidth;badge.classList.add("cart-bump");const toast=document.createElement("div");toast.className="bag-toast";toast.textContent="✓ Added to bag";document.body.appendChild(toast);setTimeout(()=>toast.remove(),1000)}
+
+let customerSession=null;
+function setAccountMessage(message,isError=false){$("accountMessage").textContent=message;$("accountMessage").style.color=isError?"#b43d3d":"#397b2b"}
+function renderAccount(){
+ const signedIn=!!customerSession;
+ $("accountSignedOut").hidden=signedIn;
+ $("accountSignedIn").hidden=!signedIn;
+ $("accountHeading").textContent=signedIn?"Your account":"Welcome back";
+ $("accountIdentity").textContent=signedIn?(customerSession.user.email||"Signed in"):"";
+}
+async function refreshCustomerSession(){
+ const {data,error}=await db.auth.getSession();
+ if(error)setAccountMessage(error.message,true);
+ customerSession=data?.session||null;renderAccount();
+}
+$("accountOpen").addEventListener("click",()=>{$("accountModal").classList.add("open");$("accountModal").setAttribute("aria-hidden","false");setAccountMessage("")});
+$("accountClose").addEventListener("click",()=>{$("accountModal").classList.remove("open");$("accountModal").setAttribute("aria-hidden","true")});
+$("accountModal").addEventListener("click",e=>{if(e.target===$("accountModal")){$("accountModal").classList.remove("open");$("accountModal").setAttribute("aria-hidden","true")}});
+$("emailAuthForm").addEventListener("submit",async e=>{
+ e.preventDefault();const email=$("authEmail").value.trim(),password=$("authPassword").value;
+ setAccountMessage("Logging in…");
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){setAccountMessage(error.message,true);return}
+ customerSession=data.session;renderAccount();setAccountMessage("Login အောင်မြင်ပါပြီ။");$("authPassword").value="";
+});
+$("emailRegister").addEventListener("click",async()=>{
+ const email=$("authEmail").value.trim(),password=$("authPassword").value;
+ if(!email||password.length<6){setAccountMessage("Email ထည့်ပြီး Password အနည်းဆုံး 6 လုံးထားပေးပါ။",true);return}
+ setAccountMessage("Creating account…");
+ const {data,error}=await db.auth.signUp({email,password});
+ if(error){setAccountMessage(error.message,true);return}
+ if(data.session){customerSession=data.session;renderAccount();setAccountMessage("Account ဖွင့်ပြီးပါပြီ။")}
+ else setAccountMessage("Account ဖွင့်ရန် အောင်မြင်ပါပြီ။ Email ထဲက confirmation link ကိုနှိပ်ပြီး Login ပြန်ဝင်ပါ။");
+ $("authPassword").value="";
+});
+$("accountLogout").addEventListener("click",async()=>{
+ const {error}=await db.auth.signOut();
+ if(error){setAccountMessage(error.message,true);return}
+ customerSession=null;renderAccount();setAccountMessage("Logout လုပ်ပြီးပါပြီ။");
+});
+$("accountOrders").addEventListener("click",()=>setAccountMessage("Order Tracking ကို နောက်အဆင့်မှာ ချိတ်ဆက်ပေးပါမယ်။"));
+db.auth.onAuthStateChange((_event,session)=>{customerSession=session;renderAccount()});
+refreshCustomerSession();
+
 function renderCart(){$("cartCount").textContent=cart.reduce((s,x)=>s+x.qty,0);$("cartTotal").textContent=money(cart.reduce((s,x)=>s+x.price*x.qty,0));$("cartItems").innerHTML=cart.length?cart.map(x=>'<div class="cart-line"><div><b>'+esc(x.name)+'</b><small>'+esc(x.item_code)+' · '+money(x.price)+'</small></div><div class="qty-control"><button data-minus="'+x.id+'">−</button><span>'+x.qty+'</span><button data-plus="'+x.id+'">+</button><button class="remove-cart" data-remove="'+x.id+'">×</button></div></div>').join(""):'<p>Your bag is empty.</p>';document.querySelectorAll("[data-minus]").forEach(b=>b.onclick=()=>changeQty(b.dataset.minus,-1));document.querySelectorAll("[data-plus]").forEach(b=>b.onclick=()=>changeQty(b.dataset.plus,1));document.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{cart=cart.filter(x=>x.id!==b.dataset.remove);renderCart()})}
 function changeQty(id,delta){const x=cart.find(i=>i.id===id);if(!x)return;x.qty+=delta;if(x.qty<1)cart=cart.filter(i=>i.id!==id);renderCart()}
 function openCart(){ $("cartDrawer").classList.add("open");$("cartShade").classList.add("open");$("cartDrawer").setAttribute("aria-hidden","false")}
