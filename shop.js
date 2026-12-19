@@ -31,7 +31,8 @@ function fillProfileFields(){
  $("accountSignedOut").hidden=signedIn;
  $("accountSignedIn").hidden=!signedIn;
  $("accountHeading").textContent=signedIn?"Your account":"Welcome back";
- $("accountIdentity").textContent=signedIn?(customerSession.user.email||"Signed in"):"";\n if(signedIn)fillProfileFields();
+ $("accountIdentity").textContent=signedIn?(customerSession.user.email||"Signed in"):"";
+ if(signedIn)fillProfileFields();
 }
 async function refreshCustomerSession(){
  const {data,error}=await db.auth.getSession();
