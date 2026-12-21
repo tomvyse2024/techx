@@ -102,3 +102,17 @@ td small{color:#788574}
 
 /* Temporarily hide product management UI; preserve data and JS functionality. */
 #app>.stats,#app>section.panel:has(#productForm),#app>section.panel:has(#search){display:none!important}
+
+
+/* Mobile-only product upload access: keep desktop order-only layout unchanged. */
+@media(max-width:700px){
+  #app>section.panel:has(#productForm){display:block!important;order:2!important}
+  #app>section.panel:has(#search){display:block!important;order:3!important}
+  #app>section.panel:has(#orderRows){order:4!important}
+  #app>section.panel:has(#completedOrderRows){order:5!important}
+  #app .form-grid{display:grid;grid-template-columns:1fr}
+  #app #productForm .field.full{grid-column:auto}
+  #app #productForm input[type=file]{max-width:100%;font-size:13px}
+  #app #imagePreview{display:flex;flex-wrap:wrap;gap:8px}
+  #app .preview-item{width:72px;height:72px}
+}
