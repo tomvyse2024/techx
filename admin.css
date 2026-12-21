@@ -116,3 +116,15 @@ td small{color:#788574}
   #app #imagePreview{display:flex;flex-wrap:wrap;gap:8px}
   #app .preview-item{width:72px;height:72px}
 }
+
+
+/* Explicit IDs avoid mobile Safari :has() selector issues. */
+@media screen and (max-width: 700px) {
+  #app #productFormPanel,
+  #app #productListPanel {
+    display: block !important;
+    visibility: visible !important;
+    order: 2 !important;
+  }
+  #app #productListPanel { order: 3 !important; }
+}
