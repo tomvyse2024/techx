@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#080d15">
-<title>TECH X Admin | Orders</title><link rel="stylesheet" href="admin.css?v=product-form-20261221">
+<title>TECH X Admin | Product & Order Management</title><link rel="stylesheet" href="admin.css?v=clean-admin-20261222">
 </head>
 <body>
 <main class="admin-wrap">
@@ -16,13 +16,13 @@
 <section id="app" class="hidden">
 <div class="admin-top"><div><h1>Product Management</h1><p class="muted">Add, update, hide and remove store products.</p></div><button id="logout" class="secondary">LOG OUT</button></div>
 <div class="stats"><div class="stat"><b id="totalCount">0</b><small>Products</small></div><div class="stat"><b id="stockCount">0</b><small>Total stock</small></div><div class="stat"><b id="visibleCount">0</b><small>Visible products</small></div><div class="stat"><b id="todaySales">0 Ks</b><small>Today's POS Sales</small></div></div>
-<section class="panel pos-panel"><h2>TECH X POS · Counter Sale</h2><p class="muted">Search a product, add it to the cart, then take payment.</p>
+<section class="panel pos-panel" hidden><h2>TECH X POS · Counter Sale</h2><p class="muted">Search a product, add it to the cart, then take payment.</p>
 <div class="pos-layout"><div><input id="posSearch" placeholder="Search product name / item code…" aria-label="Search POS products"><div id="posProducts" class="pos-products"></div></div>
 <div class="pos-checkout"><h3>Current Sale</h3><div id="posCart" class="pos-cart"><p class="muted">No items yet.</p></div>
 <label for="posDiscount">Discount (Ks)</label><input id="posDiscount" type="number" min="0" step="1" value="0">
 <label for="posPayment">Payment Method</label><select id="posPayment"><option>Cash</option><option>KPay</option><option>WavePay</option><option>Bank Transfer</option></select>
 <div class="pos-total">TOTAL <strong id="posTotal">0 Ks</strong></div><button id="posComplete" type="button" disabled>COMPLETE SALE & PRINT RECEIPT</button><small class="muted">Stock is deducted only after a successful sale.</small></div></div></section>
-<section class="panel cashbook-panel">
+<section class="panel cashbook-panel" hidden>
 <h2>Daily Cashbook · နေ့စဉ် ငွေစာရင်း</h2>
 <p class="muted">Website Order ငွေဝင်ကို Paid လုပ်မှ၊ COD ကို ပစ္စည်းပို့ပြီး ငွေရမှ စာရင်းသွင်းပါမယ်။ POS Sale ကို အလိုအလျောက် စာရင်းသွင်းပါတယ်။</p>
 <div class="cash-controls"><label>Business Date <input id="cashDate" type="date"></label><button id="cashRefresh" type="button" class="secondary">REFRESH</button></div>
@@ -32,7 +32,7 @@
 <div class="cash-form"><h3>Expense / Other Income</h3><form id="cashEntryForm"><label>Type<select id="cashEntryType"><option value="expense">Expense · ငွေထွက်</option><option value="other_income">Other Income · အခြားဝင်ငွေ</option></select></label><label>Payment Method<select id="cashEntryMethod"><option>Cash</option><option>KPay</option><option>WavePay</option><option>Bank Transfer</option></select></label><label>Amount (Ks)<input id="cashEntryAmount" type="number" min="1" step="1" required></label><label>Description<input id="cashEntryDescription" maxlength="200" required placeholder="ဥပမာ - ဆိုင်ခန်းခ / ပို့ဆောင်ခရငွေ"></label><button type="submit">SAVE ENTRY</button></form></div>
 </div>
 <h3>Cashbook Entries</h3><div class="table-wrap"><table><thead><tr><th>Time</th><th>Details</th><th>Payment</th><th>In</th><th>Out</th></tr></thead><tbody id="cashRows"><tr><td colspan="5" class="muted">Select a date.</td></tr></tbody></table></div>
-</section><section id="productFormPanel" class="panel" style="display:block!important;visibility:visible!important"><h2 id="formTitle">Add Product</h2>
+</section><section id="productFormPanel" class="panel"><h2 id="formTitle">Add Product</h2>
 <form id="productForm">
 <div class="form-grid">
 <div class="field"><label for="item_code">Item Code *</label><input id="item_code" placeholder="TX-LAP-001" required maxlength="60"></div>
@@ -49,9 +49,9 @@
 </div>
 <div class="toolbar"><button id="saveProduct" type="submit">SAVE PRODUCT</button><button id="cancelEdit" type="button" class="secondary hidden">CANCEL EDIT</button></div>
 </form></section>
-<section id="productListPanel" class="panel" style="display:block!important;visibility:visible!important"><h2>Products</h2><div class="toolbar"><input id="search" placeholder="Search name or item code…" aria-label="Search products"><button id="newProduct" class="secondary">+ NEW PRODUCT</button></div>
+<section id="productListPanel" class="panel"><h2>Products</h2><div class="toolbar"><input id="search" placeholder="Search name or item code…" aria-label="Search products"><button id="newProduct" class="secondary">+ NEW PRODUCT</button></div>
 <div class="table-wrap"><table><thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Visibility</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section class="panel"><h2>New / Active Orders</h2><p class="muted">Confirm or decline incoming orders. Stock is reduced only when confirmed.</p><div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Payment / Receipt</th><th>Total</th><th>Actions</th></tr></thead><tbody id="orderRows"><tr><td colspan="6" class="muted">Loading orders…</td></tr></tbody></table></div></section><section class="panel"><h2>Completed Orders</h2><p class="muted">Completed orders are archived here.</p><div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Payment / Receipt</th><th>Total</th><th>Status</th></tr></thead><tbody id="completedOrderRows"><tr><td colspan="6" class="muted">Loading orders…</td></tr></tbody></table></div></section>
 </section></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script src="supabase-config.js"></script><script src="admin.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script src="supabase-config.js"></script><script src="admin.js?v=clean-admin-20261222"></script>
 </body></html>
