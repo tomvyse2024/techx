@@ -8,11 +8,11 @@ body{margin:0;background:linear-gradient(180deg,#f8faf6,#eef3eb);color:var(--ink
 .brand span{color:var(--accent)}
 #app{display:flex;flex-direction:column;gap:0}
 #app>.admin-top{order:0}
-#app>.stats{order:1}
-#productFormPanel{order:2}
-#productListPanel{order:3}
-#app>section.panel:has(#orderRows){order:4}
-#app>section.panel:has(#completedOrderRows){order:5}
+#app>.stats{order:4}
+#productFormPanel{order:1}
+#productListPanel{order:2}
+#app>section.panel:has(#orderRows){order:5}
+#app>section.panel:has(#completedOrderRows){order:6}
 #app>.pos-panel,#app>.cashbook-panel{display:none!important}
 .panel{display:block;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;margin:0 0 18px;box-shadow:0 8px 26px rgba(35,55,27,.045)}
 .panel h1,.panel h2,.panel h3{color:#1d2b1b}
@@ -88,3 +88,10 @@ td small{color:#788574}
  #orderRows table,#completedOrderRows table{min-width:720px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Product creation stays first; store counters sit underneath the product list. */
+#app #productFormPanel{order:1!important}
+#app #productListPanel{order:2!important}
+#app>.stats{order:3!important}
+#app>section.panel:has(#orderRows){order:4!important}
+#app>section.panel:has(#completedOrderRows){order:5!important}
