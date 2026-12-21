@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#080d15">
-<title>TECH X Admin | Orders</title><link rel="stylesheet" href="admin.css">
+<title>TECH X Admin | Orders</title><link rel="stylesheet" href="admin.css?v=product-form-20261221">
 </head>
 <body>
 <main class="admin-wrap">
@@ -32,7 +32,7 @@
 <div class="cash-form"><h3>Expense / Other Income</h3><form id="cashEntryForm"><label>Type<select id="cashEntryType"><option value="expense">Expense · ငွေထွက်</option><option value="other_income">Other Income · အခြားဝင်ငွေ</option></select></label><label>Payment Method<select id="cashEntryMethod"><option>Cash</option><option>KPay</option><option>WavePay</option><option>Bank Transfer</option></select></label><label>Amount (Ks)<input id="cashEntryAmount" type="number" min="1" step="1" required></label><label>Description<input id="cashEntryDescription" maxlength="200" required placeholder="ဥပမာ - ဆိုင်ခန်းခ / ပို့ဆောင်ခရငွေ"></label><button type="submit">SAVE ENTRY</button></form></div>
 </div>
 <h3>Cashbook Entries</h3><div class="table-wrap"><table><thead><tr><th>Time</th><th>Details</th><th>Payment</th><th>In</th><th>Out</th></tr></thead><tbody id="cashRows"><tr><td colspan="5" class="muted">Select a date.</td></tr></tbody></table></div>
-</section><section id="productFormPanel" class="panel"><h2 id="formTitle">Add Product</h2>
+</section><section id="productFormPanel" class="panel" style="display:block!important;visibility:visible!important"><h2 id="formTitle">Add Product</h2>
 <form id="productForm">
 <div class="form-grid">
 <div class="field"><label for="item_code">Item Code *</label><input id="item_code" placeholder="TX-LAP-001" required maxlength="60"></div>
@@ -49,7 +49,7 @@
 </div>
 <div class="toolbar"><button id="saveProduct" type="submit">SAVE PRODUCT</button><button id="cancelEdit" type="button" class="secondary hidden">CANCEL EDIT</button></div>
 </form></section>
-<section id="productListPanel" class="panel"><h2>Products</h2><div class="toolbar"><input id="search" placeholder="Search name or item code…" aria-label="Search products"><button id="newProduct" class="secondary">+ NEW PRODUCT</button></div>
+<section id="productListPanel" class="panel" style="display:block!important;visibility:visible!important"><h2>Products</h2><div class="toolbar"><input id="search" placeholder="Search name or item code…" aria-label="Search products"><button id="newProduct" class="secondary">+ NEW PRODUCT</button></div>
 <div class="table-wrap"><table><thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Visibility</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section class="panel"><h2>New / Active Orders</h2><p class="muted">Confirm or decline incoming orders. Stock is reduced only when confirmed.</p><div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Payment / Receipt</th><th>Total</th><th>Actions</th></tr></thead><tbody id="orderRows"><tr><td colspan="6" class="muted">Loading orders…</td></tr></tbody></table></div></section><section class="panel"><h2>Completed Orders</h2><p class="muted">Completed orders are archived here.</p><div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Payment / Receipt</th><th>Total</th><th>Status</th></tr></thead><tbody id="completedOrderRows"><tr><td colspan="6" class="muted">Loading orders…</td></tr></tbody></table></div></section>
 </section></main>
