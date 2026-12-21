@@ -249,3 +249,14 @@ nav a{color:#5d695c}nav a:hover{color:#4d9d25}.nav-cta{color:#1b2819!important;b
 @keyframes orbitSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
 @keyframes welcomeFadeOut{to{opacity:0;visibility:hidden;transform:scale(1.04)}}
 @media(prefers-reduced-motion:reduce){.techx-welcome,.welcome-core,.welcome-line,.welcome-orbit{animation:none!important}.techx-welcome{opacity:1}}
+
+/* Header quick actions: direct call and customer account icon */
+.quick-contacts{display:flex;align-items:center;gap:8px}
+.contact-social{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.contact-social svg{width:17px;height:17px;fill:currentColor;flex:none}
+.phone-social{color:#9df06c!important;border-color:rgba(157,240,108,.38)!important}
+.phone-social:hover{background:rgba(157,240,108,.13)!important;box-shadow:0 0 18px rgba(157,240,108,.18)}
+.account-button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.account-button svg{width:19px;height:19px;fill:currentColor;flex:none}
+@media(max-width:900px){.quick-contacts{gap:5px}.contact-social{padding:7px 8px}.contact-social span{font-size:9px}.account-button{padding:8px 10px}.account-button span{font-size:9px}}
+@media(max-width:480px){.quick-contacts{gap:4px}.contact-social{padding:6px}.contact-social span{display:none}.account-button span{display:none}.account-button{width:34px;height:34px;padding:7px}}
