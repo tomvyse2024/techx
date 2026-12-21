@@ -128,3 +128,16 @@ td small{color:#788574}
   }
   #app #productListPanel { order: 3 !important; }
 }
+
+
+/* Product management must remain available on BOTH mobile and desktop for uploads. */
+#app #productFormPanel,
+#app #productListPanel {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+#app #productFormPanel { order: 2 !important; }
+#app #productListPanel { order: 3 !important; }
+#app>section.panel:has(#orderRows) { order: 4 !important; }
+#app>section.panel:has(#completedOrderRows) { order: 5 !important; }
