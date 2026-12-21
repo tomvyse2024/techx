@@ -24,3 +24,77 @@
 .pos-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(270px,.85fr);gap:18px}.pos-products{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}.pos-product{display:flex;flex-direction:column;align-items:flex-start;gap:7px;text-align:left;background:#101b2a;border:1px solid #293b50;border-radius:10px;padding:13px;color:#eef5ff;cursor:pointer}.pos-product small,.pos-line small{display:block;color:#9aaec3}.pos-product strong{color:#54d9bf}.pos-checkout{background:#0b1420;border:1px solid #293b50;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}.pos-checkout input,.pos-checkout select,.pos-panel>input{width:100%;padding:11px;border:1px solid #34485f;border-radius:8px;background:#111e2d;color:#fff}.pos-line{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #27384b;padding:10px 0}.pos-line strong{display:block;margin-top:4px}.pos-qty{display:flex;align-items:center;gap:6px}.pos-qty button{padding:5px 9px}.pos-total{display:flex;justify-content:space-between;font-size:17px;padding:12px 0;border-top:1px solid #34485f}.pos-total strong{color:#54d9bf}.pos-checkout>button{width:100%}@media(max-width:760px){.pos-layout{grid-template-columns:1fr}.pos-products{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .cash-controls,.cash-columns{display:flex;gap:14px;flex-wrap:wrap;align-items:end}.cash-controls label,.cash-form label{display:flex;flex-direction:column;gap:7px;color:#b7c7da;font-size:12px}.cash-controls input,.cash-form input,.cash-form select{padding:11px;background:#09121e;border:1px solid var(--line);border-radius:5px;color:var(--text);min-width:180px}.cash-columns{align-items:stretch;margin:18px 0}.cash-form{flex:1;min-width:250px;padding:16px;border:1px solid var(--line);border-radius:8px;background:#0b1420}.cash-form form{display:grid;gap:10px}.cash-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:16px 0}.cash-metric{padding:13px;border:1px solid var(--line);border-radius:7px;background:#09121e}.cash-metric small{display:block;color:var(--muted)}.cash-metric b{display:block;margin-top:5px;font-size:18px;color:var(--cyan)}#cashRows td{vertical-align:top}@media(max-width:600px){.cash-form{min-width:100%}}
+
+/* TECH X Admin refresh — simple product-first workspace */
+:root{color-scheme:light;--bg:#f4f7f2;--panel:#fff;--line:#e3e9df;--blue:#263b25;--cyan:#70b83c;--text:#1b2819;--muted:#71806d}
+body{background:linear-gradient(180deg,#f8faf6 0%,#eef3eb 100%);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.admin-wrap{max-width:1120px;padding:24px 22px 60px}
+.admin-top{margin-bottom:20px}
+.brand{color:#1d2b1b;text-decoration:none;letter-spacing:1.5px}
+.brand span{color:#75b83b}
+#app>.admin-top{padding:8px 2px 2px}
+#app>.admin-top h1{margin:0 0 5px;font-size:26px;letter-spacing:-.6px;color:#1c2a1a}
+#app>.admin-top .muted{margin:0}
+.panel{background:#fff;border:1px solid #e4eadf;border-radius:16px;padding:22px;margin:0 0 18px;box-shadow:0 8px 26px rgba(35,55,27,.045)}
+.panel h2{margin:0 0 14px;font-size:19px;letter-spacing:-.3px;color:#1d2b1b}
+.panel h3{color:#273a24}
+.muted{color:#788574}
+.status{border-radius:10px;background:#fff;border-color:#e3e9df;color:#61705c}
+.status.ok{color:#287a45;border-color:#bfe0c2;background:#f3fbf2}
+.status.error{color:#a33d43;border-color:#efc7c7;background:#fff7f7}
+button,.btn{background:#233621;border:1px solid #233621;color:#fff;border-radius:9px;padding:11px 16px;transition:transform .16s ease,background .16s ease,box-shadow .16s ease}
+button:hover,.btn:hover{background:#3d6530;box-shadow:0 5px 14px rgba(35,75,25,.12);transform:translateY(-1px)}
+button.secondary,.btn.secondary{background:#fff;color:#344631;border-color:#dce5d7}
+button.danger{background:#fff2f1;color:#b33e43;border-color:#f0d0ce}
+.field label{color:#52634d;font-weight:700}
+.field input,.field textarea,.field select,.toolbar input{background:#fbfcfa;border:1px solid #dfe7da;border-radius:9px;color:#1b2819;padding:12px}
+.field input:focus,.field textarea:focus,.field select:focus,.toolbar input:focus{outline:2px solid #b7dba0;border-color:#83bd5c}
+.form-grid{column-gap:18px}
+.toolbar{margin:14px 0}
+.toolbar input{min-width:220px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.stat{background:#fff;border:1px solid #e3eadd;border-radius:13px;padding:15px 18px;box-shadow:0 5px 18px rgba(35,55,27,.035)}
+.stat b{color:#4e8c2d;font-size:24px}
+.stat small{color:#788574}
+table{min-width:650px}
+th,td{border-bottom:1px solid #edf1e9;padding:13px 12px}
+th{color:#7b8876;font-size:10px;letter-spacing:.7px}
+td{color:#263424}
+td small{color:#788574}
+.row-thumb{border-color:#e4eadf;border-radius:9px}
+.visibility{padding:5px 9px;border-radius:30px;background:#fff8e9;border:1px solid #f0dfb9}
+.visibility.visible{background:#f0f9ed;border:1px solid #d5e9ca;color:#42832d}
+#orderRows .actions button{white-space:nowrap}
+#orderRows td,#completedOrderRows td{font-size:12px}
+#app{display:flex;flex-direction:column;gap:0}
+#app>.admin-top{order:0}
+#app>.stats{order:1}
+#app>.pos-panel,#app>.cashbook-panel{display:none!important}
+#app>section.panel:has(#productForm){order:2}
+#app>section.panel:has(#search){order:3}
+#app>section.panel:has(#orderRows){order:4}
+#app>section.panel:has(#completedOrderRows){order:5}
+#formTitle{font-size:20px;margin-bottom:8px}
+#productForm .toolbar{padding-top:14px;border-top:1px solid #edf1e9}
+#saveProduct{min-width:150px}
+#rows tr:hover,#orderRows tr:hover,#completedOrderRows tr:hover{background:#fafcf8}
+@media(max-width:700px){
+ .admin-wrap{padding:16px 12px 40px}
+ .admin-top{align-items:flex-start}
+ #app>.admin-top h1{font-size:22px}
+ .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .stat{padding:11px 9px;text-align:center}
+ .stat b{font-size:20px}
+ .stat small{font-size:10px}
+ .panel{padding:16px;border-radius:13px;margin-bottom:13px}
+ .panel h2{font-size:17px}
+ .form-grid{grid-template-columns:1fr;gap:0}
+ .full{grid-column:auto}
+ .toolbar{align-items:stretch}
+ .toolbar input{min-width:100%;width:100%}
+ .toolbar button{flex:1}
+ .table-wrap{margin-inline:-4px}
+ table{min-width:620px}
+ #orderRows table,#completedOrderRows table{min-width:720px}
+}
+@media(prefers-reduced-motion:reduce){button,.btn{transition:none}}
