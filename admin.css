@@ -157,3 +157,16 @@ td small{color:#788574}
 #app #productListPanel { order: 3 !important; }
 #app>section.panel:has(#orderRows) { order: 4 !important; }
 #app>section.panel:has(#completedOrderRows) { order: 5 !important; }
+
+
+/* Final override: product form and product list are part of the admin workspace
+   on desktop and mobile. Only POS and Cashbook remain hidden. */
+#app>section.panel#productFormPanel,
+#app>section.panel#productListPanel {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: relative !important;
+}
+#app>section.panel#productFormPanel { order: 2 !important; }
+#app>section.panel#productListPanel { order: 3 !important; }
