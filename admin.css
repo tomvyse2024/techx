@@ -98,3 +98,7 @@ td small{color:#788574}
  #orderRows table,#completedOrderRows table{min-width:720px}
 }
 @media(prefers-reduced-motion:reduce){button,.btn{transition:none}}
+
+
+/* Temporarily hide product management UI; preserve data and JS functionality. */
+#app>.stats,#app>section.panel:has(#productForm),#app>section.panel:has(#search){display:none!important}
