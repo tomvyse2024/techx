@@ -141,3 +141,19 @@ td small{color:#788574}
 #app #productListPanel { order: 3 !important; }
 #app>section.panel:has(#orderRows) { order: 4 !important; }
 #app>section.panel:has(#completedOrderRows) { order: 5 !important; }
+
+
+/* Restore the original product workspace on desktop and mobile.
+   Keep POS and Cashbook hidden as requested. */
+#app>.stats,
+#app #productFormPanel,
+#app #productListPanel {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+#app>.stats { order: 1 !important; }
+#app #productFormPanel { order: 2 !important; }
+#app #productListPanel { order: 3 !important; }
+#app>section.panel:has(#orderRows) { order: 4 !important; }
+#app>section.panel:has(#completedOrderRows) { order: 5 !important; }
