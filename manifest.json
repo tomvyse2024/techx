@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "TECH X Myanmar",
+  "short_name": "TECH X",
+  "description": "TECH X online store and technology services",
+  "lang": "en",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080b10",
+  "theme_color": "#080b10",
+  "icons": [
+    {
+      "src": "./assets/techx-app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
