@@ -1,4 +1,4 @@
-const CACHE_NAME = "techx-shell-v1";
+const CACHE_NAME = "techx-shell-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -6,7 +6,12 @@ const APP_SHELL = [
   "./script.js",
   "./shop.js",
   "./assets/techx-logo.svg",
-  "./assets/techx-app-icon.svg"
+  "./assets/techx-app-icon.svg",
+  "./assets/catalog/computer-laptop.svg",
+  "./assets/catalog/printer-pos.svg",
+  "./assets/catalog/3d-printing.svg",
+  "./assets/catalog/electronics-diy.svg",
+  "./assets/catalog/smart-gadgets.svg"
 ];
 
 self.addEventListener("install", event => {

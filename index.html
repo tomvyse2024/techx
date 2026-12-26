@@ -10,8 +10,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="TECH X">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="TECH X Mandalay — computer sales, laptop sales, computer repair, electronics, printers, scanners, accessories, networking and IT services in Mandalay, Myanmar. Call 09 798 775 458."><meta name="keywords" content="Tech X, computer shop Mandalay, laptop, printer, scanner, networking, computer repair, IT services"><meta name="author" content="TECH X">
-<title>TECH X (TechX) | Computer Sales, Repair & IT Services in Mandalay</title><link rel="stylesheet" href="style.css?v=techx-welcome-20261222">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="TECH X Mandalay — computers, laptops, printers, POS, 3D printing, electronics, smart gadgets and IT services. Product price and availability confirmed by contact. Call 09 798 775 458."><meta name="keywords" content="Tech X, computer shop Mandalay, laptop, printer, POS, 3D printing, electronics, smart gadgets, computer repair, IT services"><meta name="author" content="TECH X">
+<title>TECH X Myanmar | Computers, POS, 3D Printing & Electronics</title><link rel="stylesheet" href="style.css?v=catalog-20261226">
 </head>
 <body>
 <div class="techx-welcome" id="techxWelcome" aria-label="Welcome from TECH X">
@@ -24,9 +24,10 @@
 <button class="account-button" id="accountOpen" type="button" aria-label="Open customer account" title="Account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.2 4.2 0 1 0 0-8.4 4.2 4.2 0 0 0 0 8.4Zm0 2c-4.1 0-7.4 2.1-7.4 4.7V21h14.8v-2.3c0-2.6-3.3-4.7-7.4-4.7Z"/></svg><span>ACCOUNT</span></button>
 <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu"><i></i><i></i><i></i></button></header>
 <section class="section products-home" id="products">
-<header class="section-head reveal"><label>01 / PRODUCTS</label><h2>TECHNOLOGY<br><span class="gradient">FOR EVERY NEED.</span></h2><p>Explore available products from TECH X. Updated directly from our store.</p></header>
+<header class="section-head reveal"><label>01 / PRODUCTS</label><h2>TECHNOLOGY<br><span class="gradient">FOR EVERY NEED.</span></h2><p>Explore the TECH X product catalog. Contact us to confirm local price and availability.</p></header>
 <div class="catalogue-tools">
   <div class="catalogue-search"><span aria-hidden="true">⌕</span><input id="productSearch" type="search" placeholder="Search product name, brand or item code..." aria-label="Search products"></div>
+  <select id="brandFilter" aria-label="Filter by brand"><option value="All">All brands</option></select>
   <select id="productSort" aria-label="Sort products"><option value="newest">Newest first</option><option value="price-low">Price: Low to High</option><option value="price-high">Price: High to Low</option><option value="name">Name: A to Z</option></select>
 </div>
 <div id="categoryFilters" class="category-filters" aria-label="Product categories"><button class="category-chip active" data-category="All">All Products</button></div>
@@ -44,5 +45,5 @@
 </div>
 <div class="contact-actions"><a href="tel:+959798775458" class="btn-primary">CALL NOW ↗</a><a href="viber://chat?number=%2B959798775458" class="btn-secondary">VIBER ↗</a><a href="https://t.me/techxmm" target="_blank" rel="noopener" class="btn-secondary">TELEGRAM ↗</a><a href="https://www.tiktok.com/@techxmm" target="_blank" rel="noopener" class="btn-secondary">TIKTOK ↗</a></div></div></section>
 <footer class="footer"><a class="brand" href="#products" aria-label="TECH X"><img class="brand-logo footer-logo" src="assets/techx-logo.svg" alt="TECH X"></a><div>TECHNOLOGY. BEYOND LIMITS.</div><small>© <span id="year"></span> TECH X</small></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script src="supabase-config.js"></script><script>window.addEventListener("load",()=>{const intro=document.getElementById("techxWelcome");if(!intro)return;window.setTimeout(()=>{intro.classList.add("welcome-exit");window.setTimeout(()=>intro.remove(),850)},2300)});</script><script src="shop.js?v=techx-welcome-20261222"></script><script src="script.js"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(error=>console.warn("TECH X offline setup:",error)));}</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script src="supabase-config.js"></script><script>window.addEventListener("load",()=>{const intro=document.getElementById("techxWelcome");if(!intro)return;window.setTimeout(()=>{intro.classList.add("welcome-exit");window.setTimeout(()=>intro.remove(),850)},2300)});</script><script src="shop.js?v=catalog-20261226"></script><script src="script.js"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(error=>console.warn("TECH X offline setup:",error)));}</script>
 </body></html>
